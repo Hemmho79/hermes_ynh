@@ -83,7 +83,7 @@ for YunoHost. Target: **YunoHost quality level 8**. Every change must keep these
 Install at `/`, at `/hermes`, with `enable_dashboard=0` (see `tests.toml`), multi-instance,
 upgrade, backup/restore (also onto another server of the same architecture), change_url, remove
 without leftovers (`/etc/$app-ynh`, both units, nginx conf). Health checks via `ynh_systemctl --wait_until`:
-gateway → `Press Ctrl+C to stop` in `$data_dir/logs/gateway.log`; dashboard → `HERMES_DASHBOARD_READY`
+gateway → `Press Ctrl\+C to stop` in `$data_dir/logs/gateway.log` (`wait_until` is an extended regex: escape the `+`); dashboard → `HERMES_DASHBOARD_READY`
 in the journal. Both must also succeed **without** any LLM provider or messenger configured.
 
 ## 5. Upstream updates
