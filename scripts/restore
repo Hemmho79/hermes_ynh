@@ -30,10 +30,10 @@ hermes_secure_data_dir
 #=================================================
 ynh_script_progression "Restoring system configurations related to $app..."
 
-ynh_restore "/etc/$app"
-chown -R root:root "/etc/$app"
-chmod 700 "/etc/$app"
-chmod 600 "/etc/$app/dashboard.env"
+ynh_restore "/etc/$app-ynh"
+chown -R root:root "/etc/$app-ynh"
+chmod 700 "/etc/$app-ynh"
+chmod 600 "/etc/$app-ynh/dashboard.env"
 
 ynh_restore "/etc/nginx/conf.d/$domain.d/$app.conf"
 chown root:root "/etc/nginx/conf.d/$domain.d/$app.conf"

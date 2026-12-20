@@ -31,8 +31,11 @@ for YunoHost. Target: **YunoHost quality level 8**. Every change must keep these
 | `$install_dir/venv` | `uv sync --frozen --no-dev --extra messaging --extra web` (editable project) | read-only |
 | `$install_dir/hermes` | CLI wrapper (`conf/hermes-cli.sh`), refuses non-root callers, runs `hermes` as `$app` | `root:$app`, 750 |
 | `$data_dir` = `HERMES_HOME` = `$HOME` of `$app` | memory, `user.md`, skills, sessions, logs, `.env`, `config.yaml`, `environments/` | `$app`, 750, secrets 600 |
-| `/etc/$app/dashboard.env` | `HERMES_DASHBOARD_SESSION_TOKEN` (EnvironmentFile) | `root`, 600 |
+| `/etc/$app-ynh/dashboard.env` | `HERMES_DASHBOARD_SESSION_TOKEN` (EnvironmentFile) | `root`, 600 |
 
+- Never create `/etc/hermes` (or `/etc/$app`): it is Hermes' own managed scope
+  (`/etc/hermes/config.yaml`, `container-mode`, …); if it exists but is unreadable for `$app`,
+  Hermes refuses to start. The package's own files live in `/etc/$app-ynh`.
 - **Install/upgrade never write to `$data_dir` content** except seeding `.env` / `config.yaml`
   when they do not exist yet. The agent's "brain" must survive every upgrade.
 - Python ≥ 3.14 is required in practice (upstream pins deps with `python_version >= '3.14'`);
@@ -55,7 +58,7 @@ for YunoHost. Target: **YunoHost quality level 8**. Every change must keep these
 
 - `$app` has **no sudo** and no SSH/SFTP access.
 - `.env`, `config.yaml`, `auth.json`, the nginx conf (contains the dashboard token) and
-  `/etc/$app/*` are `chmod 600`.
+  `/etc/$app-ynh/*` are `chmod 600`.
 - systemd units (`conf/gateway.service`, `conf/dashboard.service`): `ProtectSystem=strict`,
   `ProtectHome=tmpfs` + `BindPaths=$data_dir` + `ReadWritePaths=$data_dir` (with `ProtectHome=yes`
   systemd would hide `/home/yunohost.app/$app` too), `NoNewPrivileges=yes`, `PrivateTmp`,
@@ -65,7 +68,7 @@ for YunoHost. Target: **YunoHost quality level 8**. Every change must keep these
   `allowed = "admins"`, `protected = true`, `auth_header = false` (never forward admin credentials).
   The unit sets `HERMES_DASHBOARD_PUBLIC_URL=https://$domain$path`: Hermes then trusts that host in
   its Host/Origin (DNS-rebinding) checks and enables its auth gate. The gate is satisfied by the
-  provisioned `HERMES_DASHBOARD_SESSION_TOKEN` (`/etc/$app/dashboard.env`), which nginx sends as
+  provisioned `HERMES_DASHBOARD_SESSION_TOKEN` (`/etc/$app-ynh/dashboard.env`), which nginx sends as
   `X-Hermes-Session-Token`. nginx only adds `include proxy_params_no_auth`, `X-Forwarded-Prefix`
   and that token header: never set `Host`/`Origin` by hand (duplicate `Host` → 400, and the linter
   forbids it). Foreign origins stay rejected (WebSocket 403).
@@ -76,7 +79,7 @@ for YunoHost. Target: **YunoHost quality level 8**. Every change must keep these
 
 Install at `/`, at `/hermes`, with `enable_dashboard=0` (see `tests.toml`), multi-instance,
 upgrade, backup/restore (also onto another server of the same architecture), change_url, remove
-without leftovers (`/etc/$app`, both units, nginx conf). Health checks via `ynh_systemctl --wait_until`:
+without leftovers (`/etc/$app-ynh`, both units, nginx conf). Health checks via `ynh_systemctl --wait_until`:
 gateway → `Press Ctrl+C to stop` in `$data_dir/logs/gateway.log`; dashboard → `HERMES_DASHBOARD_READY`
 in the journal. Both must also succeed **without** any LLM provider or messenger configured.
 
