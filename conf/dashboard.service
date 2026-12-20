@@ -1,0 +1,64 @@
+[Unit]
+Description=Hermes Agent web dashboard (__APP__)
+After=network-online.target __APP__.service
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=__APP__
+Group=__APP__
+WorkingDirectory=__DATA_DIR__
+ExecStart=__INSTALL_DIR__/venv/bin/hermes dashboard --host 127.0.0.1 --port __PORT__ --no-open --skip-build
+Environment="HOME=__DATA_DIR__"
+Environment="HERMES_HOME=__DATA_DIR__"
+Environment="PATH=__INSTALL_DIR__/venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONDONTWRITEBYTECODE=1"
+Environment="HERMES_WEB_DIST=__INSTALL_DIR__/app/hermes_cli/web_dist"
+# Public address behind nginx: Hermes trusts this host name (Host/Origin checks) and
+# switches to its authenticated mode, where the session token below is required.
+Environment="HERMES_DASHBOARD_PUBLIC_URL=https://__DOMAIN____PATH__"
+# Fixed session token: nginx adds it to the requests of SSO-authenticated admins only
+EnvironmentFile=/etc/__APP__/dashboard.env
+UMask=0077
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=30
+StandardOutput=journal
+StandardError=journal
+
+# ---------------------------------------------------------------------------
+# Sandboxing: same rules as the gateway (the dashboard can run the agent too).
+# ---------------------------------------------------------------------------
+NoNewPrivileges=yes
+ProtectSystem=strict
+# /home is replaced by an empty tmpfs; only the data dir is bound back in.
+# (With ProtectHome=yes, systemd would hide /home/yunohost.app/__APP__ as well.)
+ProtectHome=tmpfs
+BindPaths=__DATA_DIR__
+ReadWritePaths=__DATA_DIR__
+PrivateTmp=yes
+PrivateDevices=yes
+DevicePolicy=closed
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RemoveIPC=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@clock @debug @module @mount @obsolete @reboot @swap @cpu-emulation @privileged
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

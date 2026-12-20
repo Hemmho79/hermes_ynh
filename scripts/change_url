@@ -1,9 +1,5 @@
 #!/bin/bash
 
-## this script is only run if actual change to domain/path is detected, if you're here either $domain or $path changed
-## new location is available via $domain and $path (or $new_domain and $new_path variables if you want to be explicit)
-## old values are available via, you guessed it, $old_domain and $old_path
-
 #=================================================
 # IMPORT GENERIC HELPERS
 #=================================================
@@ -14,30 +10,39 @@ source /usr/share/yunohost/helpers
 #=================================================
 # STOP SYSTEMD SERVICE
 #=================================================
-ynh_script_progression "Stopping $app's systemd service..."
+ynh_script_progression "Stopping $app's dashboard..."
 
-ynh_systemctl --service="$app" --action="stop"
+if [ "$enable_dashboard" -eq 1 ]; then
+    ynh_systemctl --service="$app-dashboard" --action=stop --log_path=systemd
+fi
 
 #=================================================
 # MODIFY URL IN NGINX CONF
 #=================================================
 ynh_script_progression "Updating NGINX web server configuration..."
 
-# this will most likely adjust NGINX config correctly
 ynh_config_change_url_nginx
 
+# Re-render the conf (dashboard or notice, session token, root-only mode)
+hermes_add_nginx_config
+
 #=================================================
-# SPECIFIC MODIFICATIONS
+# UPDATE THE DASHBOARD'S PUBLIC URL
 #=================================================
 
-## do any changes to files that reference specific installation domain/path, i.e. regenerate configs etc
+if [ "$enable_dashboard" -eq 1 ]; then
+    ynh_config_add_systemd --service="$app-dashboard" --template="dashboard.service"
+fi
 
 #=================================================
 # START SYSTEMD SERVICE
 #=================================================
-ynh_script_progression "Starting $app's systemd service..."
+ynh_script_progression "Starting $app's dashboard..."
 
-ynh_systemctl --service="$app" --action="start"
+if [ "$enable_dashboard" -eq 1 ]; then
+    ynh_systemctl --service="$app-dashboard" --action=start \
+        --log_path=systemd --wait_until="HERMES_DASHBOARD_READY" --timeout=300
+fi
 
 #=================================================
 # END OF SCRIPT
