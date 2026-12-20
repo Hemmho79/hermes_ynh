@@ -19,7 +19,7 @@ Environment="HERMES_WEB_DIST=__INSTALL_DIR__/app/hermes_cli/web_dist"
 # switches to its authenticated mode, where the session token below is required.
 Environment="HERMES_DASHBOARD_PUBLIC_URL=https://__DOMAIN____PATH__"
 # Fixed session token: nginx adds it to the requests of SSO-authenticated admins only
-EnvironmentFile=/etc/__APP__/dashboard.env
+EnvironmentFile=/etc/__APP__-ynh/dashboard.env
 UMask=0077
 Restart=always
 RestartSec=5

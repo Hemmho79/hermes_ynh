@@ -147,11 +147,18 @@ hermes_seed_config() {
     if [ ! -f "$data_dir/config.yaml" ]; then
         install -o "$app" -g "$app" -m 600 /dev/null "$data_dir/config.yaml"
     fi
-    # Session token for the dashboard, read by systemd (root) before the sandbox starts
-    mkdir -p "/etc/$app"
-    chmod 700 "/etc/$app"
-    install -o root -g root -m 600 /dev/null "/etc/$app/dashboard.env"
-    echo "HERMES_DASHBOARD_SESSION_TOKEN=$dashboard_token" > "/etc/$app/dashboard.env"
+    # 1.0.7~ynh1 kept the token in /etc/$app, which for app=hermes is Hermes' own managed scope
+    # (/etc/hermes): an unreadable /etc/hermes makes Hermes refuse to start. Only remove it if it
+    # is the directory this package created.
+    if [ -f "/etc/$app/dashboard.env" ] && [ "$(find "/etc/$app" -mindepth 1 | wc -l)" -eq 1 ]; then
+        ynh_safe_rm "/etc/$app"
+    fi
+    # Session token for the dashboard, read by systemd (root) before the sandbox starts.
+    # Never /etc/$app: /etc/hermes is Hermes' managed configuration scope.
+    mkdir -p "/etc/$app-ynh"
+    chmod 700 "/etc/$app-ynh"
+    install -o root -g root -m 600 /dev/null "/etc/$app-ynh/dashboard.env"
+    echo "HERMES_DASHBOARD_SESSION_TOKEN=$dashboard_token" > "/etc/$app-ynh/dashboard.env"
 }
 
 # The CLI wrapper used by admins ("sudo /var/www/hermes/hermes setup")

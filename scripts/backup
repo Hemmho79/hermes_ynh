@@ -37,7 +37,7 @@ if [ "$enable_dashboard" -eq 1 ]; then
     ynh_backup "/etc/systemd/system/$app-dashboard.service"
 fi
 
-ynh_backup "/etc/$app"
+ynh_backup "/etc/$app-ynh"
 
 #=================================================
 # END OF SCRIPT

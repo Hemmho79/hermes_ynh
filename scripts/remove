@@ -21,7 +21,7 @@ hermes_remove_dashboard_service
 
 ynh_config_remove_nginx
 
-ynh_safe_rm "/etc/$app"
+ynh_safe_rm "/etc/$app-ynh"
 
 #=================================================
 # END OF SCRIPT
