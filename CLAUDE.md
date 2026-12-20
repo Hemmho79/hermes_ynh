@@ -63,6 +63,9 @@ for YunoHost. Target: **YunoHost quality level 8**. Every change must keep these
   `ProtectHome=tmpfs` + `BindPaths=$data_dir` + `ReadWritePaths=$data_dir` (with `ProtectHome=yes`
   systemd would hide `/home/yunohost.app/$app` too), `NoNewPrivileges=yes`, `PrivateTmp`,
   `PrivateDevices`, empty `CapabilityBoundingSet`, `RestrictSUIDSGID`, `SystemCallFilter`.
+  `~@privileged` also denies `@chown`, which Hermes calls after every atomic file write: keep
+  `SystemCallFilter=@chown` after the deny line and `SystemCallErrorNumber=EPERM` (a seccomp kill
+  of one thread wedged the gateway at startup on an OpenVZ host).
   Never add `ReadWritePaths=$install_dir`.
 - Dashboard: bound to `127.0.0.1:$port` (`[resources.ports]`), permission `main` is
   `allowed = "admins"`, `protected = true`, `auth_header = false` (never forward admin credentials).

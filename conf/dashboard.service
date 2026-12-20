@@ -57,6 +57,12 @@ RemoveIPC=yes
 SystemCallArchitectures=native
 SystemCallFilter=@system-service
 SystemCallFilter=~@clock @debug @module @mount @obsolete @reboot @swap @cpu-emulation @privileged
+# Hermes re-applies owner and mode after its atomic file writes (chown to its own
+# uid/gid). Without CAP_CHOWN it cannot give files away, so allow @chown again.
+SystemCallFilter=@chown
+# Refuse filtered calls with EPERM instead of killing: a killed thread can wedge
+# the whole process (and on some kernels only the thread is killed).
+SystemCallErrorNumber=EPERM
 CapabilityBoundingSet=
 AmbientCapabilities=
 
