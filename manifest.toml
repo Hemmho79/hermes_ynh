@@ -8,7 +8,7 @@ description.en = "Self-improving AI agent reachable through messengers and a web
 description.de = "Selbstlernender KI-Agent, erreichbar über Messenger und ein Web-Dashboard"
 description.fr = "Agent IA auto-apprenant, accessible via messageries et un tableau de bord web"
 
-version = "1.0.7~ynh3"
+version = "1.0.7~ynh4"
 
 maintainers = ["hemmho79"]
 

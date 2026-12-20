@@ -195,7 +195,7 @@ hermes_add_nginx_config() {
 
 hermes_start_services() {
     ynh_systemctl --service="$app" --action=restart \
-        --log_path="$data_dir/logs/gateway.log" --wait_until="Press Ctrl+C to stop" --timeout=300
+        --log_path="$data_dir/logs/gateway.log" --wait_until="Press Ctrl\\+C to stop" --timeout=300
     if [ "$enable_dashboard" -eq 1 ]; then
         ynh_systemctl --service="$app-dashboard" --action=restart \
             --log_path=systemd --wait_until="HERMES_DASHBOARD_READY" --timeout=300
