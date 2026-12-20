@@ -55,7 +55,7 @@ ram.runtime = "1G"
 
     [resources.sources.main]
     url = "https://github.com/NousResearch/hermes-agent/archive/refs/tags/v1.0.7.tar.gz"
-    sha256 = "321541f432da061427ef246f950af828a9d43cca18b6eff2b1ee557bc71179ce"
+    sha256 = "053a6ce70c7dee34d94c9f44aeeccaa792cd9b1fd3205613706b7de7ee0ee60c"
     autoupdate.strategy = "latest_github_tag"
     # Only plain semver release tags (v1.2.3): skips the legacy date tags (v2026.9.24),
     # the canary tags (v1.0.1+canary.…) and the waived-rc tags.
