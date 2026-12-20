@@ -1,0 +1,78 @@
+name: Autoupdate app sources
+
+# Checks the upstream repositories declared in manifest.toml (resources.sources.*.autoupdate)
+# with YunoHost's official autoupdater and opens a pull request for every new release.
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: autoupdate
+  cancel-in-progress: false
+
+jobs:
+  autoupdate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the package
+        uses: actions/checkout@v6
+        with:
+          path: app
+
+      - name: Check out YunoHost apps_tools
+        uses: actions/checkout@v6
+        with:
+          repository: YunoHost/apps_tools
+          path: apps_tools
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install the autoupdater dependencies
+        run: pip install -r apps_tools/requirements.txt
+
+      - name: Run the autoupdater
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # The autoupdater reads its GitHub credentials from files next to the tools
+          echo "github-actions[bot]" > apps_tools/.github_login
+          echo "41898282+github-actions[bot]@users.noreply.github.com" > apps_tools/.github_email
+          echo "$GITHUB_TOKEN" > apps_tools/.github_token
+          mkdir -p apps
+          python apps_tools/autoupdate_app_sources/autoupdate_app_sources.py \
+            --edit --no-commit --no-pr --apps-dir apps --processes 1 "$GITHUB_WORKSPACE/app"
+          rm -f apps_tools/.github_token
+
+      - name: Read the new version
+        id: version
+        run: |
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('app/manifest.toml','rb'))['version'])")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Regenerate the README
+        run: python apps_tools/readme_generator/make_readme.py app && git -C app checkout -- README_de.md 2>/dev/null || true
+
+      - name: Open a pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          path: app
+          branch: ci-auto-update-${{ steps.version.outputs.version }}
+          commit-message: "Upgrade to v${{ steps.version.outputs.version }}"
+          title: "Upgrade to v${{ steps.version.outputs.version }}"
+          body: |
+            Automatic update of the sources in `manifest.toml`, made by the official
+            [YunoHost autoupdater](https://github.com/YunoHost/apps_tools/tree/main/autoupdate_app_sources).
+
+            Before merging, check the upstream changelog, in particular:
+            - the Python and Node.js versions upstream requires (`pyproject.toml`, `package.json`, `pm/lock.json`)
+            - new extras or build steps of the dashboard
+          labels: autoupdate
+          delete-branch: true

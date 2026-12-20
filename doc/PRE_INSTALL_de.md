@@ -1,0 +1,6 @@
+**Hermes Agent ist ein autonomer KI-Agent: Er führt selbstständig Shell-Befehle aus, liest und schreibt Dateien und spricht mit externen Diensten.** Unter YunoHost läuft er in einer Sandbox und kann nur in sein Datenverzeichnis schreiben, er kann aber trotzdem das Netzwerk nutzen und Guthaben bei deinem LLM-Anbieter verbrauchen. Verbinde ihn nur mit Konten und Chats, denen du vertraust.
+
+- **Bei der Installation wird kein LLM eingerichtet.** Richte danach einen Anbieter ein (Nous Portal, OpenRouter, OpenAI, Anthropic, ein lokales Ollama, …), auf der Kommandozeile oder im Dashboard – siehe die Hinweise nach der Installation.
+- Die Installation lädt ein eigenständiges **Python 3.14** und alle Python-Abhängigkeiten herunter und – bei aktiviertem Web-Dashboard – **Node.js** und die JavaScript-Abhängigkeiten, um das Dashboard zu bauen. Rechne mit **5–20 Minuten** und etwa **2 GB RAM** während des Builds (auf einem Raspberry Pi länger). Swap hilft auf kleinen Geräten.
+- Das **Web-Dashboard** ist nur für Mitglieder der YunoHost-Gruppe `admins` erreichbar. Wenn du es deaktivierst, wird Hermes nur über Messenger und die Kommandozeile genutzt.
+- Unterstützte Architekturen: **amd64** und **arm64**.

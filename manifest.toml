@@ -2,135 +2,113 @@
 
 packaging_format = 2
 
-id = "example"
-name = "Example app"
-description.en = "Explain in *a few (10~15) words* the purpose of the app or what it actually does (it is meant to give a rough idea to users browsing a catalog of 100+ apps)"
-description.fr = "Expliquez en *quelques* (10~15) mots l'utilité de l'app ou ce qu'elle fait (l'objectif est de donner une idée grossière pour des utilisateurs qui naviguent dans un catalogue de 100+ apps)"
+id = "hermes"
+name = "Hermes Agent"
+description.en = "Self-improving AI agent reachable through messengers and a web dashboard"
+description.de = "Selbstlernender KI-Agent, erreichbar über Messenger und ein Web-Dashboard"
+description.fr = "Agent IA auto-apprenant, accessible via messageries et un tableau de bord web"
 
-version = "1.0~ynh1"
+version = "1.0.7~ynh1"
 
-maintainers = ["johndoe"]
+maintainers = ["hemmho79"]
 
 [upstream]
-# NB: Only the "license" key is mandatory. Remove entries for which there's no relevant data
-license = "free" # you can see the available licenses identifiers list here: https://spdx.org/licenses/
-website = "https://example.com"
-demo = "https://demo.example.com"
-admindoc = "https://doc.yunohost.org/dev/packaging/"
-userdoc = "https://yunohost.org/apps"
-code = "https://some.forge.com/example/example"
-# FIXME: optional but recommended if relevant, this is meant to contain the Common Platform Enumeration, which is
-# sort of a standard id for applications defined by the NIST. In particular, YunoHost may use this is in the future
-# to easily track CVE (=security reports) related to apps. The CPE may be obtained by searching here:
-# https://nvd.nist.gov/products/cpe/search.
-# For example, for Nextcloud, the CPE is 'cpe:2.3:a:nextcloud:nextcloud' (no need to include the version number)
-cpe = "???"
-
-# FIXME: optional but recommended (or remove if irrelevant / not applicable).
-# This is meant to be an URL where people can financially support this app, especially when its development is based
-# on volunteers and/or financed by its community. YunoHost may later advertise it in the webadmin.
-fund = "???"
+license = "MIT"
+website = "https://hermes-agent.nousresearch.com"
+admindoc = "https://hermes-agent.nousresearch.com/docs"
+userdoc = "https://hermes-agent.nousresearch.com/docs"
+code = "https://github.com/NousResearch/hermes-agent"
 
 [integration]
 yunohost = ">= 12.1.17"
 helpers_version = "2.1"
-# FIXME: can be replaced by a list of supported archs using the dpkg --print-architecture nomenclature (amd64/i386/armhf/arm64), for example: ["amd64", "i386"]
-architectures = "all"
+architectures = ["amd64", "arm64"]
 multi_instance = true
 
-# FIXME: replace with true, false, or "not_relevant".
-# Not to confuse with the "sso" key: the "ldap" key corresponds to wether or not a user *can* login on the app using
-# its YunoHost credentials.
-ldap = "?"
+ldap = false
+sso = false
 
-# FIXME: replace with true, false, or "not_relevant".
-# Not to confuse with the "ldap" key: the "sso" key corresponds to wether or not a user is *automatically logged-in*
-# on the app when logged-in on the YunoHost portal.
-sso = "?"
-
-# FIXME: replace with an **estimate** minimum disk and RAM requirements. e.g. 20M, 400M, 1G...
-disk = "50M"
-ram.build = "50M"
-ram.runtime = "50M"
+disk = "3G"
+ram.build = "2G"
+ram.runtime = "1G"
 
 [install]
     [install.domain]
-    # this is a generic question - ask strings are automatically handled by YunoHost's core
     type = "domain"
 
     [install.path]
-    # this is a generic question - ask strings are automatically handled by YunoHost's core
     type = "path"
-    default = "/example"
+    default = "/hermes"
 
-    [install.init_main_permission]
-    # this is a generic question - ask strings are automatically handled by YunoHost's core
-    # This won't be saved as setting and will instead be used to initialize the SSOwat permission
-    type = "group"
-    default = "visitors"
-
-    [install.language]
-    ask.en = "Choose the application language"
-    ask.fr = "Choisissez la langue de l'application"
-    type = "select"
-    choices = ["fr", "en"]
-    default = "fr"
-
-    [install.admin]
-    # this is a generic question - ask strings are automatically handled by YunoHost's core
-    type = "user"
-
-    [install.password]
-    # this is a generic question - ask strings are automatically handled by YunoHost's core
-    # Note that user-provided passwords questions are not automatically saved as setting
-    help.en = "Use the help field to add an information for the admin about this question."
-    help.fr = "Utilisez le champ aide pour ajouter une information à l'intention de l'administrateur à propos de cette question."
-    type = "password"
+    [install.enable_dashboard]
+    ask.en = "Enable the web dashboard?"
+    ask.de = "Web-Dashboard aktivieren?"
+    ask.fr = "Activer le tableau de bord web ?"
+    help.en = "The dashboard is only reachable for members of the YunoHost 'admins' group. Without it, Hermes is used via messengers (Telegram, Discord, …) and the command line only, and no Node.js build is needed."
+    help.de = "Das Dashboard ist nur für Mitglieder der YunoHost-Gruppe „admins“ erreichbar. Ohne Dashboard wird Hermes nur über Messenger (Telegram, Discord, …) und die Kommandozeile genutzt, und es ist kein Node.js-Build nötig."
+    help.fr = "Le tableau de bord n'est accessible qu'aux membres du groupe YunoHost « admins ». Sans lui, Hermes s'utilise uniquement via les messageries (Telegram, Discord, …) et la ligne de commande, et aucune compilation Node.js n'est nécessaire."
+    type = "boolean"
+    default = true
 
 [resources]
-    # See the packaging documentation for the full set
-    # of explanation regarding the behavior and properties for each of those
-
     [resources.sources]
 
     [resources.sources.main]
-    # This will pre-fetch the asset which can then be deployed during the install/upgrade scripts with :
-    #    ynh_setup_source --dest_dir="$install_dir"
-    # You can also define other assets than "main" and add --source_id="foobar" in the previous command
-    url = "https://github.com/foo/bar/archive/refs/tags/v1.2.3.tar.gz"
-    sha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    url = "https://github.com/NousResearch/hermes-agent/archive/refs/tags/v1.0.7.tar.gz"
+    sha256 = "321541f432da061427ef246f950af828a9d43cca18b6eff2b1ee557bc71179ce"
+    autoupdate.strategy = "latest_github_tag"
+    # Only plain semver release tags (v1.2.3): skips the legacy date tags (v2026.9.24),
+    # the canary tags (v1.0.1+canary.…) and the waived-rc tags.
+    autoupdate.version_regex = "^v(\\d{1,3}\\.\\d+\\.\\d+)$"
 
-    # These infos are used by https://github.com/YunoHost/apps_tools/blob/main/autoupdate_app_sources/autoupdate_app_sources.py
-    # to auto-update the previous asset urls and sha256sum + manifest version
-    # assuming the upstream's code repo is on github and relies on tags or releases
-    # See the 'sources' resource documentation for more details
+    [resources.sources.uv]
+    # Pinned to the uv version that upstream's pm/lock.json uses
+    amd64.url = "https://github.com/astral-sh/uv/releases/download/0.13.5/uv-x86_64-unknown-linux-gnu.tar.gz"
+    amd64.sha256 = "f68d291c75783122dad58ab77def0e13f3233f358731db5d6d7e8715603b928f"
+    arm64.url = "https://github.com/astral-sh/uv/releases/download/0.13.5/uv-aarch64-unknown-linux-gnu.tar.gz"
+    arm64.sha256 = "4bb69cf95ed13f23713bb7bc09f241896ea0c75b7c557e615a20604b82f9c403"
+    autoupdate.strategy = "latest_github_release"
+    autoupdate.upstream = "https://github.com/astral-sh/uv"
+    autoupdate.asset.amd64 = "^uv-x86_64-unknown-linux-gnu\\.tar\\.gz$"
+    autoupdate.asset.arm64 = "^uv-aarch64-unknown-linux-gnu\\.tar\\.gz$"
 
-    # autoupdate.strategy = "latest_github_tag"
+    [resources.sources.python]
+    # Standalone CPython 3.14: upstream only pins its dependencies for Python 3.14,
+    # which neither Debian 12 nor Debian 13 ship.
+    amd64.url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261021/cpython-3.14.9+20261021-x86_64-unknown-linux-gnu-install_only.tar.gz"
+    amd64.sha256 = "dfa4c5a40c47f338f41658017be550c72247c391e6bfb1fa4da03ebc8451abdf"
+    arm64.url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261021/cpython-3.14.9+20261021-aarch64-unknown-linux-gnu-install_only.tar.gz"
+    arm64.sha256 = "847895ba727440b012207bb0192282d7e182eb991ae5c7bb5c35c6a12a99e732"
+    autoupdate.strategy = "latest_github_release"
+    autoupdate.upstream = "https://github.com/astral-sh/python-build-standalone"
+    autoupdate.asset.amd64 = "^cpython-3\\.14\\.\\d+\\+\\d+-x86_64-unknown-linux-gnu-install_only\\.tar\\.gz$"
+    autoupdate.asset.arm64 = "^cpython-3\\.14\\.\\d+\\+\\d+-aarch64-unknown-linux-gnu-install_only\\.tar\\.gz$"
 
     [resources.system_user]
-    # This will provision/deprovision a unix system user
+    # HOME of the service user is the data dir: everything Hermes writes on its own
+    # (caches, ~/.hermes fallbacks, tool state) stays out of the install dir.
+    home = "/home/yunohost.app/__APP__"
 
     [resources.install_dir]
-    # This will create/remove the install dir as /var/www/$app
-    # and store the corresponding setting $install_dir
 
     [resources.data_dir]
-    # This will create/remove the data dir as /home/yunohost.app/$app
-    # and store the corresponding setting $data_dir
+    owner = "__APP__:rwx"
+    group = "__APP__:rx"
 
     [resources.permissions]
-    # This will configure SSOwat permission for $domain/$path/
-    # The initial allowed group of user is configured via the init_main_permission question (public=visitors, private=all_users)
     main.url = "/"
+    # The dashboard controls an agent that runs shell commands: admins only,
+    # and the SSO must never forward the admin's credentials to the app.
+    main.allowed = "admins"
+    main.auth_header = false
+    main.protected = true
 
     [resources.ports]
-    # This will pick a random port for reverse-proxying and store it as the $port setting
+    main.default = 9119
+
+    [resources.nodejs]
+    # Build-time toolchain for the dashboard frontend (upstream: "engines.node": ">=26")
+    version = "26"
 
     [resources.apt]
-    # This will automatically install/uninstall the following apt packages
-    # and implicitly define the $phpversion setting as 8.0 (if phpX.Y-foobar dependencies are listed)
-    packages = "mariadb-server, deb1, deb2, php8.3-foo, php8.3-bar"
-
-    [resources.database]
-    # This will automatically provision/deprovison a MySQL DB and store the corresponding credentials in settings $db_user, $db_name, $db_pwd
-    type = "mysql"
+    packages = ["build-essential", "git", "ffmpeg", "ripgrep", "jq"]
